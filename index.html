@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Discover products with AIONGO. Find it. Love it. Get it.">
+  <title>AIONGO | Your world of shopping</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="#">AION<span>GO</span></a>
+    <span class="tagline">YOUR WORLD OF SHOPPING</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">WELCOME TO AIONGO</p>
+      <h1>Find it. Love it.<br><span>Get it.</span></h1>
+      <p>Discover products worth checking out. When you find something you like, we'll take you to Jumia to complete your purchase.</p>
+      <a class="hero-link" href="#products">Explore products <span aria-hidden="true">↓</span></a>
+    </section>
+
+    <section class="catalogue" id="products">
+      <div class="section-heading">
+        <div><p class="eyebrow">THE COLLECTION</p><h2>Featured products</h2></div>
+        <span class="count" id="product-count">1 PRODUCT</span>
+      </div>
+      <div class="tools">
+        <input id="search" type="search" placeholder="Search products..." aria-label="Search products">
+        <select id="category" aria-label="Filter by category">
+          <option value="all">All categories</option>
+          <option value="watches">Watches</option>
+        </select>
+      </div>
+      <div class="products" id="products-grid">
+        <article class="product-card" data-category="watches" data-name="women's watch bracelet set">
+          <div class="product-art" role="img" aria-label="Illustration of a wristwatch">
+            <div class="watch-face"><span></span></div>
+            <div class="watch-strap"></div>
+            <p>WATCHES</p>
+          </div>
+          <div class="product-info">
+            <span class="category-label">WATCHES</span>
+            <h3>Women's Watch &amp; Bracelet Set</h3>
+            <p class="description">Fashion quartz wristwatch with a leather band and bracelet set.</p>
+            <a class="buy-button" href="https://jmia.io/rJX3LPC" target="_blank" rel="noopener noreferrer">VIEW ON JUMIA <span>↗</span></a>
+          </div>
+        </article>
+      </div>
+      <p class="empty" id="empty-message" hidden>No products match your search.</p>
+    </section>
+
+    <section class="notice">
+      <strong>Shopping made simple.</strong>
+      <p>AIONGO is a product discovery website, not a seller. When you select a product, you'll visit Jumia to check the latest price, availability and complete your purchase.</p>
+    </section>
+  </main>
+
+  <footer>
+    <a class="logo" href="#">AION<span>GO</span></a>
+    <p>Find it. Love it. Get it.</p>
+    <small>Affiliate disclosure: AIONGO may earn a commission from qualifying purchases made through affiliate links, at no extra cost to you. Product prices and availability are determined by Jumia and may change.</small>
+    <small class="copyright">© 2026 AIONGO</small>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>

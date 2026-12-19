@@ -432,3 +432,133 @@ nav a {
     flex: 1;
   }
 }
+
+/* AIONGO Product Details */
+
+.details-button {
+  display: block;
+  width: 100%;
+  background: #ffffff;
+  color: #f47721;
+  border: 1px solid #f47721;
+  border-radius: 8px;
+  padding: 13px;
+  margin: 10px 0;
+  font-weight: bold;
+}
+
+.details-button:hover {
+  background: #fff2e7;
+}
+
+#productDetails {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.75);
+  padding: 20px;
+  overflow-y: auto;
+  align-items: center;
+  justify-content: center;
+}
+
+#productDetails.open {
+  display: flex;
+}
+
+.details-content {
+  position: relative;
+  background: #ffffff;
+  width: 100%;
+  max-width: 850px;
+  border-radius: 16px;
+  padding: 25px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+}
+
+#closeDetails {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: #f47721;
+  color: white;
+  font-size: 25px;
+  padding: 5px 13px;
+  border-radius: 50%;
+}
+
+.details-image img {
+  width: 100%;
+  max-height: 390px;
+  object-fit: contain;
+  background: #fff7f0;
+  border-radius: 12px;
+}
+
+.details-info {
+  padding: 20px 5px;
+}
+
+.details-info small {
+  color: #f47721;
+  font-weight: bold;
+}
+
+.details-info h2 {
+  font-size: 27px;
+  color: #242424;
+}
+
+.details-info p {
+  color: #666;
+  line-height: 1.7;
+}
+
+.details-info h3 {
+  color: #f47721;
+  font-size: 25px;
+}
+
+.details-buy {
+  display: block;
+  background: #f47721;
+  color: #ffffff;
+  text-decoration: none;
+  text-align: center;
+  padding: 15px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+.details-note {
+  font-size: 12px;
+  margin-top: 15px;
+}
+
+body.details-open {
+  overflow: hidden;
+}
+
+@media (max-width: 650px) {
+  .details-content {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 18px;
+    margin: auto;
+  }
+
+  .details-image img {
+    max-height: 240px;
+  }
+
+  .details-info {
+    padding: 5px;
+  }
+
+  .details-info h2 {
+    font-size: 22px;
+  }
+}

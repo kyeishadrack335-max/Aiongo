@@ -311,3 +311,32 @@ nav a {
     padding: 60px 18px;
   }
 }
+/* AIONGO Featured Products */
+
+#featuredSection {
+  margin: 45px 0;
+}
+
+#featuredSection h2 {
+  font-size: 26px;
+  color: #242424;
+  margin-bottom: 8px;
+}
+
+#featuredSection > p {
+  color: #777;
+  margin-bottom: 22px;
+}
+
+#featuredGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 600px) {
+  #featuredGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}

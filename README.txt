@@ -1,28 +1,12 @@
-AIONGO WEBSITE — FIRST PRODUCT ADDED
+AIONGO CONNECTED STORE
 
-Included:
-- index.html: website content and the first product
-- style.css: mobile-friendly design
-- script.js: search and category filtering
+Upload every file in this folder to the ROOT of your GitHub repository, replacing older files with the same names.
+Public store: https://kyeishadrack335-max.github.io/Aiongo/
+Admin dashboard: https://kyeishadrack335-max.github.io/Aiongo/admin.html
 
-FIRST PRODUCT:
-Women's Watch & Bracelet Set
-Affiliate link: https://jmia.io/rJX3LPC
+Sign in to Admin using the email and password for the user created in Supabase Authentication. Do not put any secret/service_role key in the website.
 
-IMPORTANT:
-The BUY button opens the Jumia affiliate link above. Customers complete purchases on Jumia.
-AIONGO does not take payments or process orders.
-The watch illustration is a simple placeholder, not the actual Jumia product photo.
-No price is displayed because a current verified price was not supplied.
+SECURITY CHECK BEFORE USING:
+Keep RLS enabled. products must have public SELECT limited to is_active = true and admin ALL limited to authenticated plus auth.uid() = your admin UUID in BOTH USING and WITH CHECK. Storage bucket product-images needs public SELECT, and admin-only INSERT, UPDATE and DELETE. For UPDATE on storage.objects, ensure BOTH USING and WITH CHECK contain bucket_id = 'product-images' AND auth.uid() = 'YOUR_ADMIN_UUID'. Never make write policies public. Disable public user sign-ups.
 
-PUBLISH USING GITHUB ON YOUR PHONE:
-1. Sign in at https://github.com
-2. Open your repository named aiongo (or create a public repository named aiongo).
-3. Upload index.html, style.css and script.js to the main/root folder.
-4. Open Settings > Pages.
-5. Under Build and deployment, choose Deploy from a branch.
-6. Select branch main and folder /(root), then Save.
-7. Wait for GitHub Pages to publish your website.
-
-TO ADD MORE PRODUCTS LATER:
-For each product, obtain its own JForce affiliate link. Add a new product card in index.html, using that product's own affiliate URL in the BUY button. Do not reuse the same affiliate link for unrelated products.
+The public key in config.js is intended for browser use; RLS is what protects your data. Prices and stock can change; shoppers should confirm on Jumia.

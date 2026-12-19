@@ -1,0 +1,1 @@
+window.AIONGO_CONFIG={SUPABASE_URL:"https://dcgwwwbvzqhweqjbasoo.supabase.co",SUPABASE_PUBLISHABLE_KEY:"sb_publishable_oEHNPnTijPXnDGvOXrdYiA_zIq5V8n-"};

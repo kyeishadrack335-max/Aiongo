@@ -21,6 +21,18 @@ grid.parentNode.insertBefore(featuredSection, grid);
 
 const featuredGrid = document.getElementById("featuredGrid");
 
+const dealsSection = document.createElement("section");
+dealsSection.id = "dealsSection";
+dealsSection.innerHTML = `
+  <h2>Special Deals</h2>
+  <p>Explore products selected for special offers.</p>
+  <div id="dealsGrid"></div>
+`;
+
+grid.parentNode.insertBefore(dealsSection, grid);
+
+const dealsGrid = document.getElementById("dealsGrid");
+
 const categoryFilters = document.createElement("div");
 categoryFilters.id = "categoryFilters";
 grid.parentNode.insertBefore(categoryFilters, grid);
@@ -54,6 +66,14 @@ function drawFeatured() {
   featuredGrid.innerHTML = featured.length
     ? featured.map(productCard).join("")
     : "No featured products yet.";
+}
+
+function drawDeals() {
+  const deals = products.filter(p => p.is_deal === true);
+
+  dealsGrid.innerHTML = deals.length
+    ? deals.map(productCard).join("")
+    : "No special deals available right now.";
 }
 
 function drawCategories() {
@@ -104,10 +124,11 @@ document.getElementById("search").oninput = draw;
 (async () => {
   grid.textContent = "Loading products...";
   featuredGrid.textContent = "Loading featured products...";
+  dealsGrid.textContent = "Loading special deals...";
 
   const { data, error } = await db
     .from("products")
-    .select("id,name,description,category,price,image_url,affiliate_url,created_at")
+    .select("id,name,description,category,price,image_url,affiliate_url,created_at,is_deal")
     .eq("is_active", true)
     .order("created_at", { ascending: false });
 
@@ -116,12 +137,15 @@ document.getElementById("search").oninput = draw;
       "ERROR: " + error.message +
       " | Code: " + (error.code || "unknown");
     featuredGrid.textContent = "Could not load featured products.";
+    dealsGrid.textContent = "Could not load special deals.";
     return;
   }
 
   products = data || [];
 
   drawFeatured();
+  drawDeals();
   drawCategories();
   draw();
 })();
+

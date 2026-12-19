@@ -140,6 +140,69 @@ footer p {
   background: white;
   padding: 12px;
   margin: 10px 0;
+  /* Premium AIONGO product cards */
+
+#grid {
+  gap: 25px;
+}
+
+.product {
+  background: #ffffff;
+  border: 1px solid #eeeeee;
+  border-radius: 14px;
+  padding: 16px;
+  overflow: hidden;
+  box-shadow: 0 5px 18px rgba(0,0,0,0.06);
+  transition: transform 0.2s ease;
+}
+
+.product:hover {
+  transform: translateY(-5px);
+}
+
+.product img {
+  height: 230px;
+  background: #fff7f0;
+  border-radius: 10px;
+}
+
+.product h3 {
+  color: #252525;
+  font-size: 18px;
+}
+
+.product p {
+  color: #666666;
+  line-height: 1.5;
+}
+
+.product a {
+  background: #f47721;
+  color: white;
+  border-radius: 8px;
+  padding: 14px;
+  margin-top: 12px;
+  font-weight: bold;
+}
+
+.product a:hover {
+  background: #d95e0b;
+}
+
+@media (max-width: 600px) {
+  #grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .product {
+    padding: 10px;
+  }
+
+  .product img {
+    height: 155px;
+  }
+}
   border-radius: 6px;
 }
 

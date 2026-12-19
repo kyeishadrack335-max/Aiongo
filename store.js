@@ -78,8 +78,10 @@ function productCard(p) {
         ? `<b>GH₵ ${Number(p.price).toFixed(2)}</b>`
         : ""}
       <p>${safe(p.category)}</p>
-      <button type="button" class="details-button"
-        data-details="${safe(p.id)}">VIEW DETAILS</button>
+      <a class="details-button"
+  href="./product.html?id=${encodeURIComponent(p.id)}">
+  VIEW DETAILS
+</a>
       <a href="${safe(safeUrl(p.affiliate_url))}"
         target="_blank" rel="noopener">VIEW ON JUMIA</a>
     </article>

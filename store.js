@@ -35,7 +35,6 @@ const categoryFilters = document.createElement("div");
 categoryFilters.id = "categoryFilters";
 grid.parentNode.insertBefore(categoryFilters, grid);
 
-// Product details window
 const detailsModal = document.createElement("div");
 detailsModal.id = "productDetails";
 detailsModal.innerHTML = `
@@ -89,7 +88,6 @@ function productCard(p) {
 
 function showDetails(id) {
   const p = products.find(item => item.id === id);
-
   if (!p) return;
 
   const image = p.image_url
@@ -108,9 +106,7 @@ function showDetails(id) {
         : ""}
       <a class="details-buy"
         href="${safe(safeUrl(p.affiliate_url))}"
-        target="_blank" rel="noopener">
-        BUY ON JUMIA
-      </a>
+        target="_blank" rel="noopener">BUY ON JUMIA</a>
       <p class="details-note">
         Purchases are completed on Jumia. Check Jumia for current
         prices and availability.
@@ -130,10 +126,7 @@ function closeDetails() {
 function connectDetails(container) {
   container.addEventListener("click", event => {
     const button = event.target.closest("[data-details]");
-
-    if (button) {
-      showDetails(button.dataset.details);
-    }
+    if (button) showDetails(button.dataset.details);
   });
 }
 
@@ -192,8 +185,9 @@ function drawCategories() {
 
 function draw() {
   const q = document.getElementById("search").value.toLowerCase();
+  const sort = document.getElementById("sortProducts").value;
 
-  const filtered = products.filter(p => {
+  let filtered = products.filter(p => {
     const matchesSearch =
       (p.name + " " + (p.description || "") + " " + p.category)
         .toLowerCase().includes(q);
@@ -205,12 +199,31 @@ function draw() {
     return matchesSearch && matchesCategory;
   });
 
+  if (sort === "low") {
+    filtered.sort((a, b) =>
+      (a.price ?? Infinity) - (b.price ?? Infinity)
+    );
+  } else if (sort === "high") {
+    filtered.sort((a, b) =>
+      (b.price ?? -Infinity) - (a.price ?? -Infinity)
+    );
+  } else if (sort === "name") {
+    filtered.sort((a, b) =>
+      a.name.localeCompare(b.name)
+    );
+  } else {
+    filtered.sort((a, b) =>
+      new Date(b.created_at) - new Date(a.created_at)
+    );
+  }
+
   grid.innerHTML = filtered.length
     ? filtered.map(productCard).join("")
     : "No products found yet.";
 }
 
 document.getElementById("search").oninput = draw;
+document.getElementById("sortProducts").onchange = draw;
 
 (async () => {
   grid.textContent = "Loading products...";

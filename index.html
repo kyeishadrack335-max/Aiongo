@@ -38,10 +38,20 @@
   <p>Find something you'll love.</p>
 
   <div class="search-area">
-    <span>⌕</span>
-    <input id="search" type="search"
-           placeholder="What are you looking for?">
-  </div>
+  <span>⌕</span>
+  <input id="search" type="search"
+         placeholder="What are you looking for?">
+</div>
+
+<div class="sort-area">
+  <label for="sortProducts">Sort products:</label>
+  <select id="sortProducts">
+    <option value="newest">Newest Arrivals</option>
+    <option value="low">Price: Low to High</option>
+    <option value="high">Price: High to Low</option>
+    <option value="name">Name: A–Z</option>
+  </select>
+</div>
 
   <div id="grid">Loading products…</div>
 </main>

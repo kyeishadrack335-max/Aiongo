@@ -16,7 +16,6 @@ featuredSection.innerHTML = `
   <p>Discover some of our latest picks.</p>
   <div id="featuredGrid"></div>
 `;
-
 grid.parentNode.insertBefore(featuredSection, grid);
 
 const featuredGrid = document.getElementById("featuredGrid");
@@ -28,7 +27,6 @@ dealsSection.innerHTML = `
   <p>Explore products selected for special offers.</p>
   <div id="dealsGrid"></div>
 `;
-
 grid.parentNode.insertBefore(dealsSection, grid);
 
 const dealsGrid = document.getElementById("dealsGrid");
@@ -36,6 +34,17 @@ const dealsGrid = document.getElementById("dealsGrid");
 const categoryFilters = document.createElement("div");
 categoryFilters.id = "categoryFilters";
 grid.parentNode.insertBefore(categoryFilters, grid);
+
+// Product details window
+const detailsModal = document.createElement("div");
+detailsModal.id = "productDetails";
+detailsModal.innerHTML = `
+  <div class="details-content">
+    <button type="button" id="closeDetails" aria-label="Close">×</button>
+    <div id="detailsBody"></div>
+  </div>
+`;
+document.body.appendChild(detailsModal);
 
 function safe(s = "") {
   return String(s).replace(/[&<>"']/g, c => ({
@@ -47,18 +56,100 @@ function safe(s = "") {
   }[c]));
 }
 
+function safeUrl(value = "") {
+  try {
+    const url = new URL(value);
+    return ["https:", "http:"].includes(url.protocol)
+      ? url.href
+      : "#";
+  } catch {
+    return "#";
+  }
+}
+
 function productCard(p) {
   return `
     <article class="product">
-      ${p.image_url ? `<img src="${safe(p.image_url)}" alt="${safe(p.name)}">` : ""}
+      ${p.image_url
+        ? `<img src="${safe(p.image_url)}" alt="${safe(p.name)}">`
+        : ""}
       <h3>${safe(p.name)}</h3>
       <p>${safe(p.description || "")}</p>
-      ${p.price != null ? `<b>GH₵ ${Number(p.price).toFixed(2)}</b>` : ""}
+      ${p.price != null
+        ? `<b>GH₵ ${Number(p.price).toFixed(2)}</b>`
+        : ""}
       <p>${safe(p.category)}</p>
-      <a href="${safe(p.affiliate_url)}" target="_blank" rel="noopener">VIEW ON JUMIA</a>
+      <button type="button" class="details-button"
+        data-details="${safe(p.id)}">VIEW DETAILS</button>
+      <a href="${safe(safeUrl(p.affiliate_url))}"
+        target="_blank" rel="noopener">VIEW ON JUMIA</a>
     </article>
   `;
 }
+
+function showDetails(id) {
+  const p = products.find(item => item.id === id);
+
+  if (!p) return;
+
+  const image = p.image_url
+    ? `<img src="${safe(p.image_url)}" alt="${safe(p.name)}">`
+    : "";
+
+  $("detailsBody").innerHTML = `
+    <div class="details-image">${image}</div>
+    <div class="details-info">
+      <small>AIONGO PRODUCT</small>
+      <h2>${safe(p.name)}</h2>
+      <p>${safe(p.description || "Discover this product on Jumia.")}</p>
+      <p><strong>Category:</strong> ${safe(p.category)}</p>
+      ${p.price != null
+        ? `<h3>GH₵ ${Number(p.price).toFixed(2)}</h3>`
+        : ""}
+      <a class="details-buy"
+        href="${safe(safeUrl(p.affiliate_url))}"
+        target="_blank" rel="noopener">
+        BUY ON JUMIA
+      </a>
+      <p class="details-note">
+        Purchases are completed on Jumia. Check Jumia for current
+        prices and availability.
+      </p>
+    </div>
+  `;
+
+  detailsModal.classList.add("open");
+  document.body.classList.add("details-open");
+}
+
+function closeDetails() {
+  detailsModal.classList.remove("open");
+  document.body.classList.remove("details-open");
+}
+
+function connectDetails(container) {
+  container.addEventListener("click", event => {
+    const button = event.target.closest("[data-details]");
+
+    if (button) {
+      showDetails(button.dataset.details);
+    }
+  });
+}
+
+connectDetails(grid);
+connectDetails(featuredGrid);
+connectDetails(dealsGrid);
+
+$("closeDetails").onclick = closeDetails;
+
+detailsModal.addEventListener("click", event => {
+  if (event.target === detailsModal) closeDetails();
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeDetails();
+});
 
 function drawFeatured() {
   const featured = products.slice(0, 3);
@@ -133,9 +224,7 @@ document.getElementById("search").oninput = draw;
     .order("created_at", { ascending: false });
 
   if (error) {
-    grid.textContent =
-      "ERROR: " + error.message +
-      " | Code: " + (error.code || "unknown");
+    grid.textContent = "ERROR: " + error.message;
     featuredGrid.textContent = "Could not load featured products.";
     dealsGrid.textContent = "Could not load special deals.";
     return;
@@ -148,4 +237,5 @@ document.getElementById("search").oninput = draw;
   drawCategories();
   draw();
 })();
+
 

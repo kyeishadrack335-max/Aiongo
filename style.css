@@ -340,3 +340,95 @@ nav a {
     gap: 12px;
   }
 }
+/* AIONGO Admin Dashboard */
+
+.admin-main {
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+.admin-main h1 {
+  color: #242424;
+  font-size: 30px;
+}
+
+.admin-form-section,
+.admin-products-section {
+  background: #ffffff;
+  padding: 24px;
+  margin: 25px 0;
+  border: 1px solid #eeeeee;
+  border-radius: 14px;
+  box-shadow: 0 5px 18px rgba(0,0,0,0.05);
+}
+
+.admin-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.admin-options {
+  background: #fff7f0;
+  border: 1px solid #ffe0c7;
+  border-radius: 10px;
+  padding: 15px;
+  margin: 18px 0;
+}
+
+.admin-options label {
+  display: block;
+}
+
+.admin-product {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 15px;
+  margin: 12px 0;
+  border: 1px solid #eeeeee;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.admin-product img {
+  width: 85px;
+  height: 85px;
+  object-fit: contain;
+  background: #fff7f0;
+  border-radius: 8px;
+}
+
+.admin-product div {
+  flex: 1;
+  min-width: 140px;
+}
+
+.admin-product p {
+  margin: 5px 0;
+  color: #777;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .admin-main {
+    padding: 12px;
+  }
+
+  .admin-form-section,
+  .admin-products-section {
+    padding: 15px;
+  }
+
+  .admin-product {
+    gap: 10px;
+  }
+
+  .admin-product button {
+    flex: 1;
+  }
+}

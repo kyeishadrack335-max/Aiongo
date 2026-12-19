@@ -144,6 +144,45 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape") closeDetails();
 });
 
+function updateProductSEO() {
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "name": "AIONGO Online Shopping Store",
+    "description": "Discover affordable products at AIONGO Ghana.",
+    "url": "https://kyeishadrack335-max.github.io/Aiongo/",
+    "itemListElement": products.map((p, index) => ({
+      "@type": "ListItem",
+      "position": index + 1,
+      "item": {
+        "@type": "Product",
+        "name": p.name,
+        "description": p.description || "",
+        "image": p.image_url || undefined,
+        "category": p.category || "",
+        "offers": p.price != null ? {
+          "@type": "Offer",
+          "price": Number(p.price).toFixed(2),
+          "priceCurrency": "GHS",
+          "url": p.affiliate_url || "https://kyeishadrack335-max.github.io/Aiongo/",
+          "availability": "https://schema.org/InStock"
+        } : undefined
+      }
+    }))
+  };
+
+  let script = document.getElementById("aiongo-product-schema");
+
+  if (!script) {
+    script = document.createElement("script");
+    script.id = "aiongo-product-schema";
+    script.type = "application/ld+json";
+    document.head.appendChild(script);
+  }
+
+  script.textContent = JSON.stringify(schema);
+}
+
 function drawFeatured() {
   const featured = products.slice(0, 3);
 
@@ -245,7 +284,9 @@ document.getElementById("sortProducts").onchange = draw;
 
   products = data || [];
 
-  drawFeatured();
+updateProductSEO();
+
+drawFeatured();
   drawDeals();
   drawCategories();
   draw();

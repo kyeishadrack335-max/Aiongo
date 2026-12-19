@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Product | AIONGO</title>
+  <meta name="description" content="Discover affordable products at AIONGO Ghana.">
+
+  <meta name="theme-color" content="#f58220">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #fff;
+      color: #222;
+    }
+
+    header {
+      background: #f58220;
+      color: white;
+      padding: 20px;
+      font-size: 25px;
+      font-weight: bold;
+    }
+
+    header a {
+      color: white;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 35px;
+    }
+
+    .product-image {
+      width: 100%;
+      border-radius: 12px;
+      object-fit: contain;
+      max-height: 450px;
+    }
+
+    .product-info h1 {
+      font-size: 30px;
+    }
+
+    .price {
+      color: #f58220;
+      font-size: 26px;
+      font-weight: bold;
+    }
+
+    .buy-button {
+      display: block;
+      background: #f58220;
+      color: white;
+      padding: 16px;
+      text-align: center;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: bold;
+      margin-top: 25px;
+    }
+
+    .back {
+      display: inline-block;
+      margin: 20px;
+      color: #f58220;
+      text-decoration: none;
+    }
+
+    @media(max-width: 650px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <a href="./">AIONGO.</a>
+</header>
+
+<a class="back" href="./">← Back to shopping</a>
+
+<main class="container" id="product">
+  Loading product...
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+
+<script>
+(async function() {
+  const container = document.getElementById("product");
+
+  function safe(value = "") {
+    return String(value).replace(/[&<>"']/g, c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[c]));
+  }
+
+  function safeUrl(value = "") {
+    try {
+      const url = new URL(value);
+      return ["https:", "http:"].includes(url.protocol)
+        ? url.href : "#";
+    } catch {
+      return "#";
+    }
+  }
+
+  const id = new URLSearchParams(location.search).get("id");
+
+  if (!id) {
+    container.textContent = "Product not found.";
+    return;
+  }
+
+  const db = supabase.createClient(
+    AIONGO_CONFIG.SUPABASE_URL,
+    AIONGO_CONFIG.SUPABASE_PUBLISHABLE_KEY
+  );
+
+  const { data: p, error } = await db
+    .from("products")
+    .select("id,name,description,category,price,image_url,affiliate_url")
+    .eq("id", id)
+    .eq("is_active", true)
+    .maybeSingle();
+
+  if (error || !p) {
+    container.textContent = "Product not found.";
+    return;
+  }
+
+  document.title = p.name + " | AIONGO Ghana";
+
+  document.querySelector('meta[name="description"]').content =
+    (p.description || p.name) + " Shop online at AIONGO Ghana.";
+
+  const image = safeUrl(p.image_url);
+  const affiliate = safeUrl(p.affiliate_url);
+
+  container.innerHTML = `
+    ${image !== "#" ? `
+      <img class="product-image"
+        src="${safe(image)}"
+        alt="${safe(p.name)}">
+    ` : ""}
+
+    <section class="product-info">
+      <p>AIONGO PRODUCT</p>
+      <h1>${safe(p.name)}</h1>
+      <p>${safe(p.description || "")}</p>
+      <p><strong>Category:</strong> ${safe(p.category || "")}</p>
+
+      ${p.price != null ? `
+        <p class="price">GH₵ ${Number(p.price).toFixed(2)}</p>
+      ` : ""}
+
+      <a class="buy-button"
+        href="${safe(affiliate)}"
+        target="_blank"
+        rel="noopener">
+        BUY ON JUMIA
+      </a>
+    </section>
+  `;
+
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": p.name,
+    "description": p.description || "",
+    ...(image !== "#" ? { "image": image } : {}),
+    ...(p.price != null && affiliate !== "#" ? {
+      "offers": {
+        "@type": "Offer",
+        "price": Number(p.price).toFixed(2),
+        "priceCurrency": "GHS",
+        "url": location.href,
+        "availability": "https://schema.org/InStock"
+      }
+    } : {})
+  };
+
+  const script = document.createElement("script");
+  script.type = "application/ld+json";
+  script.textContent = JSON.stringify(schema);
+  document.head.appendChild(script);
+})();
+</script>
+
+</body>
+</html>

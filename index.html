@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AIONGO | Your World of Shopping</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
@@ -13,31 +13,42 @@
 
 <header>
   <a href="index.html" class="brand">
-    <img src="a_clean_modern_brand_logo_on_a_white_background_f.png" alt="AIONGO Logo" class="logo">
+    <img src="a_clean_modern_brand_logo_on_a_white_background_f.png"
+         alt="AIONGO Logo" class="logo">
   </a>
 
   <nav>
+    <a href="index.html">Home</a>
     <a href="#products">Shop</a>
+    <a href="#about">About</a>
     <a href="admin.html">Admin</a>
   </nav>
 </header>
 
 <section class="hero">
-  <small>YOUR WORLD OF SHOPPING</small>
-  <h1>AIONGO</h1>
+  <small>WELCOME TO AIONGO</small>
+  <h1>Your World of Shopping</h1>
   <h2>Find it. Love it. <em>Get it.</em></h2>
-  <p>Discover useful finds and great deals.</p>
+  <p>Discover exciting finds, everyday essentials and great deals.</p>
+  <a href="#products" class="hero-button">EXPLORE PRODUCTS</a>
 </section>
 
 <main id="products">
-  <h2>Our Products</h2>
-  <input id="search" placeholder="Search for products...">
+  <h2>Discover Our Products</h2>
+  <p>Find something you'll love.</p>
+
+  <div class="search-area">
+    <span>⌕</span>
+    <input id="search" type="search"
+           placeholder="What are you looking for?">
+  </div>
+
   <div id="grid">Loading products…</div>
 </main>
 
-<footer>
+<footer id="about">
   <h2>AIONGO</h2>
-  <p>Find it. Love it. Get it.</p>
+  <h3>Find it. Love it. Get it.</h3>
   <p>Your world of shopping.</p>
   <p>As an affiliate store, we may earn a commission from qualifying purchases. Purchases are completed on Jumia. Check Jumia for current prices and availability.</p>
   <p>© 2026 AIONGO. All rights reserved.</p>
@@ -48,3 +59,4 @@
 
 </body>
 </html>
+

@@ -3,7 +3,7 @@ const db = supabase.createClient(
   AIONGO_CONFIG.SUPABASE_URL,
   AIONGO_CONFIG.SUPABASE_PUBLISHABLE_KEY
 );
-
+const $ = id => document.getElementById(id);
 let products = [];
 let selectedCategory = "All";
 

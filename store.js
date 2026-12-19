@@ -1,10 +1,16 @@
+
 const db = supabase.createClient(
   AIONGO_CONFIG.SUPABASE_URL,
   AIONGO_CONFIG.SUPABASE_PUBLISHABLE_KEY
 );
 
 let products = [];
+let selectedCategory = "All";
 const grid = document.getElementById("grid");
+
+const categoryFilters = document.createElement("div");
+categoryFilters.id = "categoryFilters";
+grid.parentNode.insertBefore(categoryFilters, grid);
 
 function safe(s = "") {
   return String(s).replace(/[&<>"']/g, c => ({
@@ -16,16 +22,46 @@ function safe(s = "") {
   }[c]));
 }
 
+function drawCategories() {
+  const categories = [
+    "All",
+    ...new Set(products.map(p => p.category).filter(Boolean))
+  ];
+
+  categoryFilters.innerHTML = categories.map(category => `
+    <button
+      class="category-button ${selectedCategory === category ? "active" : ""}"
+      data-category="${safe(category)}">
+      ${safe(category)}
+    </button>
+  `).join("");
+
+  categoryFilters.querySelectorAll("button").forEach(button => {
+    button.addEventListener("click", () => {
+      selectedCategory = button.dataset.category;
+      drawCategories();
+      draw();
+    });
+  });
+}
+
 function draw() {
   const q = document.getElementById("search").value.toLowerCase();
 
-  const a = products.filter(p =>
-    (p.name + " " + (p.description || "") + " " + p.category)
-      .toLowerCase().includes(q)
-  );
+  const filtered = products.filter(p => {
+    const matchesSearch =
+      (p.name + " " + (p.description || "") + " " + p.category)
+        .toLowerCase().includes(q);
 
-  grid.innerHTML = a.length
-    ? a.map(p => `
+    const matchesCategory =
+      selectedCategory === "All" ||
+      p.category === selectedCategory;
+
+    return matchesSearch && matchesCategory;
+  });
+
+  grid.innerHTML = filtered.length
+    ? filtered.map(p => `
       <article class="product">
         ${p.image_url ? `<img src="${safe(p.image_url)}" alt="${safe(p.name)}">` : ""}
         <h3>${safe(p.name)}</h3>
@@ -57,5 +93,7 @@ document.getElementById("search").oninput = draw;
   }
 
   products = data || [];
+  drawCategories();
   draw();
 })();
+

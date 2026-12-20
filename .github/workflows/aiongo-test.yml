@@ -1,6 +1,6 @@
 name: AIONGO Test
 
-on:
+'on':
   workflow_dispatch:
 
 jobs:
@@ -9,3 +9,4 @@ jobs:
     steps:
       - name: Test AIONGO
         run: echo "AIONGO workflow is working!"
+

@@ -68,25 +68,28 @@ function safeUrl(value = "") {
 
 function productCard(p) {
   return `
-    <article class="product">
+    <a class="product-card"
+       href="./product.html?id=${encodeURIComponent(p.id)}"
+       style="text-decoration:none;color:inherit;display:block;">
+
       ${p.image_url
-        ? `<img src="${safe(p.image_url)}" alt="${safe(p.name)}">`
+        ? `<img
+             src="${safe(p.image_url)}"
+             alt="${safe(p.name)}"
+             class="product-image"
+             loading="lazy"
+           >`
         : ""}
-      <h3>${safe(p.name)}</h3>
-      <p>${safe(p.description || "")}</p>
-      ${p.price != null
-        ? `<b>GH₵ ${Number(p.price).toFixed(2)}</b>`
-        : ""}
-      <p>${safe(p.category)}</p>
-      <a class="details-button"
-  href="./product.html?id=${encodeURIComponent(p.id)}">
-  VIEW DETAILS
-</a>
-      <a href="${safe(safeUrl(p.affiliate_url))}"
-        target="_blank" rel="noopener">VIEW ON JUMIA</a>
-    </article>
+
+      <div class="product-info">
+        <h3>${safe(p.name)}</h3>
+        <p>${safe(p.description || "")}</p>
+      </div>
+
+    </a>
   `;
 }
+
 
 function showDetails(id) {
   const p = products.find(item => item.id === id);

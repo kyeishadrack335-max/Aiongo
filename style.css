@@ -92,8 +92,28 @@ button {
 #grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-gap: 12px;
-  margin-top: 25px;
+  gap: 14px;
+  align-items: start;
+}
+
+#grid .product-card {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  position: relative;
+}
+
+#grid .product-image {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+}
+
+#grid .product-info {
+  overflow-wrap: anywhere;
 }
 
 .product, #login, #dash {

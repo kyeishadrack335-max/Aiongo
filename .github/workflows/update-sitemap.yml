@@ -1,0 +1,80 @@
+name: Update AIONGO Sitemap
+
+'on':
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */12 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  update-sitemap:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get website files
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Generate sitemap
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          cat > generate-sitemap.js <<'EOF'
+          const { createClient } = require('@supabase/supabase-js');
+
+          async function main() {
+            const db = createClient(
+              process.env.SUPABASE_URL,
+              process.env.SUPABASE_KEY
+            );
+
+            const { data, error } = await db
+              .from('products')
+              .select('id,created_at')
+              .eq('is_active', true);
+
+            if (error) throw error;
+
+            const base = 'https://kyeishadrack335-max.github.io/Aiongo';
+
+            const urls = [
+              `${base}/`,
+              ...(data || []).map(p =>
+                `${base}/product.html?id=${encodeURIComponent(p.id)}`
+              )
+            ];
+
+            const xml = `<?xml version="1.0" encoding="UTF-8"?>
+          <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+          ${urls.map(url => `
+            <url><loc>${url.replace(/&/g, '&amp;')}</loc></url>
+          `).join('')}
+          </urlset>`;
+
+            require('fs').writeFileSync('sitemap.xml', xml);
+            console.log(`Generated sitemap with ${urls.length} URLs`);
+          }
+
+          main().catch(error => {
+            console.error(error);
+            process.exit(1);
+          });
+          EOF
+
+          npm install @supabase/supabase-js
+          node generate-sitemap.js
+
+      - name: Publish updated sitemap
+        run: |
+          git config user.name "AIONGO Sitemap Bot"
+          git config user.email "actions@github.com"
+          git add sitemap.xml
+          git diff --cached --quiet || git commit -m "Update product sitemap"
+          git push

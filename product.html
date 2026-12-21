@@ -191,7 +191,37 @@ const platformLabel = affiliate.toLowerCase().includes("aliexpress")
       </button>
     </section>
   `;
+  const shareButton = document.getElementById("shareProduct");
 
+  shareButton.addEventListener("click", async () => {
+    const shareData = {
+      title: p.name + " | AIONGO",
+      text: "Check out this product on AIONGO!",
+      url: affiliate
+    };
+
+    if (affiliate === "#") {
+      alert("This product has no valid affiliate link.");
+      return;
+    }
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          alert("Sharing could not be completed.");
+        }
+      }
+    } else {
+      try {
+        await navigator.clipboard.writeText(affiliate);
+        alert("Affiliate link copied! You can now share it.");
+      } catch {
+        prompt("Copy your affiliate link:", affiliate);
+      }
+    }
+  });
   const schema = {
     "@context": "https://schema.org",
     "@type": "Product",

@@ -157,7 +157,11 @@
     (p.description || p.name) + " Shop online at AIONGO Ghana.";
 
   const image = safeUrl(p.image_url);
-  const affiliate = safeUrl(p.affiliate_url);
+const affiliate = safeUrl(p.affiliate_url);
+
+const platformLabel = affiliate.toLowerCase().includes("aliexpress")
+  ? "SHOP ON ALIEXPRESS"
+  : "SHOP ON JUMIA";
 
   container.innerHTML = `
     ${image !== "#" ? `

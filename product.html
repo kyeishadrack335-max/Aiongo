@@ -222,37 +222,32 @@
   
 const shareButton = document.getElementById("shareProduct");
 
-let preparedImageFile = null;
-
-shareButton.disabled = true;
-shareButton.textContent = "PREPARING IMAGE...";
-
-// Prepare the image before the button is tapped.
-(async function () {
-  try {
-    if (image !== "#") {
-      const response = await fetch(image);
-
-      if (!response.ok) throw new Error("Image unavailable");
-
-      const blob = await response.blob();
-      const mime = blob.type || "image/jpeg";
-      const extension = mime.includes("png") ? "png" :
-                        mime.includes("webp") ? "webp" : "jpg";
-
-      preparedImageFile = new File(
-        [blob],
-        `AIONGO-${p.id}.${extension}`,
-        { type: mime }
-      );
-    }
-  } catch (error) {
-    console.warn("Image preparation failed:", error);
-  } finally {
-    shareButton.disabled = false;
-    shareButton.textContent = "↗ SHARE THIS PRODUCT";
+shareButton.addEventListener("click", () => {
+  if (affiliate === "#") {
+    alert("This product has no valid affiliate link.");
+    return;
   }
-})();
+
+  const productPage = window.location.href;
+
+  const shareData = {
+    title: p.name + " | AIONGO",
+    text: `${p.name}\n${p.description || ""}\n\nShop here: ${affiliate}\n\nView on AIONGO: ${productPage}`
+  };
+
+  if (navigator.share) {
+    navigator.share(shareData).catch(error => {
+      if (error.name !== "AbortError") {
+        alert("Sharing error: " + error.message);
+      }
+    });
+  } else {
+    navigator.clipboard.writeText(shareData.text)
+      .then(() => alert("Product details copied!"))
+      .catch(() => prompt("Copy product details:", shareData.text));
+  }
+});
+
 
 shareButton.addEventListener("click", async () => {
   if (affiliate === "#") {

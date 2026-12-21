@@ -248,34 +248,6 @@ shareButton.addEventListener("click", () => {
   }
 });
 
-
-shareButton.addEventListener("click", async () => {
-  if (affiliate === "#") {
-    alert("This product has no valid affiliate link.");
-    return;
-  }
-
-  const shareData = {
-    title: p.name + " | AIONGO",
-    text: `${p.name}\n${p.description || ""}\n\nShop here: ${affiliate}`
-  };
-
-  try {
-    if (!navigator.share) {
-      await navigator.clipboard.writeText(shareData.text);
-      alert("Product link copied!");
-      return;
-    }
-
-    if (
-      preparedImageFile &&
-      navigator.canShare &&
-      navigator.canShare({ files: [preparedImageFile] })
-    ) {
-      await navigator.share({
-        ...shareData,
-        files: [preparedImageFile]
-      });
     } else {
       await navigator.share(shareData);
     }

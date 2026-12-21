@@ -7,7 +7,6 @@
 
   <title>Product | AIONGO</title>
   <meta name="description" content="Discover affordable products at AIONGO Ghana.">
-
   <meta name="theme-color" content="#f58220">
 
   <style>
@@ -72,34 +71,36 @@
       font-weight: bold;
       margin-top: 25px;
     }
-.share-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  padding: 17px;
-  margin-top: 14px;
-  background: linear-gradient(135deg, #ff9a35, #f58220);
-  color: white;
-  border: none;
-  border-radius: 14px;
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  box-shadow: 0 6px 16px rgba(245, 130, 32, 0.3);
-  cursor: pointer;
-  transition: all 0.25s ease;
-}
 
-.share-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 9px 20px rgba(245, 130, 32, 0.4);
-}
+    .share-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 17px;
+      margin-top: 14px;
+      background: linear-gradient(135deg, #ff9a35, #f58220);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      box-shadow: 0 6px 16px rgba(245, 130, 32, 0.3);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
 
-.share-button:active {
-  transform: scale(0.97);
-}
+    .share-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 9px 20px rgba(245, 130, 32, 0.4);
+    }
+
+    .share-button:active {
+      transform: scale(0.97);
+    }
+
     .back {
       display: inline-block;
       margin: 20px;
@@ -129,8 +130,10 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+
 <script>
 (async function() {
+
   const container = document.getElementById("product");
 
   function safe(value = "") {
@@ -152,136 +155,177 @@
     }
   }
 
-  const id = new URLSearchParams(location.search).get("id");
+  try {
 
-  if (!id) {
-    container.textContent = "Product not found.";
-    return;
-  }
+    const id = new URLSearchParams(location.search).get("id");
 
-  const db = supabase.createClient(
-    AIONGO_CONFIG.SUPABASE_URL,
-    AIONGO_CONFIG.SUPABASE_PUBLISHABLE_KEY
-  );
+    if (!id) {
+      container.textContent = "Product not found.";
+      return;
+    }
 
-  const { data: p, error } = await db
-    .from("products")
-    .select("id,name,description,category,price,image_url,affiliate_url")
-    .eq("id", id)
-    .eq("is_active", true)
-    .maybeSingle();
+    if (!window.supabase || !window.AIONGO_CONFIG) {
+      throw new Error("Supabase configuration could not be loaded.");
+    }
 
-  if (error || !p) {
-    container.textContent = "Product not found.";
-    return;
-  }
+    const db = supabase.createClient(
+      AIONGO_CONFIG.SUPABASE_URL,
+      AIONGO_CONFIG.SUPABASE_PUBLISHABLE_KEY
+    );
 
-  document.title = p.name + " | AIONGO Ghana";
+    const { data: p, error } = await db
+      .from("products")
+      .select("id,name,description,category,price,image_url,affiliate_url")
+      .eq("id", id)
+      .eq("is_active", true)
+      .maybeSingle();
 
-  document.querySelector('meta[name="description"]').content =
-    (p.description || p.name) + " Shop online at AIONGO Ghana.";
+    if (error) throw error;
 
-  const image = safeUrl(p.image_url);
-  const affiliate = safeUrl(p.affiliate_url);
+    if (!p) {
+      container.textContent = "Product not found.";
+      return;
+    }
 
-  const platformLabel = affiliate.toLowerCase().includes("aliexpress")
-    ? "SHOP ON ALIEXPRESS"
-    : "SHOP ON JUMIA";
+    document.title = p.name + " | AIONGO Ghana";
 
-  container.innerHTML = `
-    ${image !== "#" ? `
-      <img class="product-image"
-        src="${safe(image)}"
-        alt="${safe(p.name)}">
-    ` : ""}
+    document.querySelector('meta[name="description"]').content =
+      (p.description || p.name) + " Shop online at AIONGO Ghana.";
 
-    <section class="product-info">
-      <p>AIONGO PRODUCT</p>
-      <h1>${safe(p.name)}</h1>
-      <p>${safe(p.description || "")}</p>
-      <p><strong>Category:</strong> ${safe(p.category || "")}</p>
+    const image = safeUrl(p.image_url);
+    const affiliate = safeUrl(p.affiliate_url);
 
-      ${p.price != null ? `
-        <p class="price">GH₵ ${Number(p.price).toFixed(2)}</p>
+    const platformLabel = affiliate.toLowerCase().includes("aliexpress")
+      ? "SHOP ON ALIEXPRESS"
+      : "SHOP ON JUMIA";
+
+    container.innerHTML = `
+      ${image !== "#" ? `
+        <img class="product-image"
+          src="${safe(image)}"
+          alt="${safe(p.name)}">
       ` : ""}
 
-      <a class="buy-button"
-        href="${safe(affiliate)}"
-        target="_blank"
-        rel="noopener">
-        ${platformLabel}
-      </a>
+      <section class="product-info">
+        <p>AIONGO PRODUCT</p>
 
-      <button class="share-button" id="shareProduct" type="button">
-        ↗ SHARE THIS PRODUCT
-      </button>
-    </section>
-  `;
+        <h1>${safe(p.name)}</h1>
 
-  // PRODUCT SHARING
-  
-const shareButton = document.getElementById("shareProduct");
+        <p>${safe(p.description || "")}</p>
 
-shareButton.addEventListener("click", () => {
-  if (affiliate === "#") {
-    alert("This product has no valid affiliate link.");
-    return;
-  }
+        <p>
+          <strong>Category:</strong>
+          ${safe(p.category || "")}
+        </p>
 
-  const productPage = window.location.href;
+        ${p.price != null ? `
+          <p class="price">
+            GH₵ ${Number(p.price).toFixed(2)}
+          </p>
+        ` : ""}
 
-  const shareData = {
-    title: p.name + " | AIONGO",
-    text: `${p.name}\n${p.description || ""}\n\nShop here: ${affiliate}\n\nView on AIONGO: ${productPage}`
-  };
+        <a class="buy-button"
+          href="${safe(affiliate)}"
+          target="_blank"
+          rel="noopener">
+          ${platformLabel}
+        </a>
 
-  if (navigator.share) {
-    navigator.share(shareData).catch(error => {
-      if (error.name !== "AbortError") {
-        alert("Sharing error: " + error.message);
+        <button class="share-button"
+          id="shareProduct"
+          type="button">
+          ↗ SHARE THIS PRODUCT
+        </button>
+      </section>
+    `;
+
+    // PRODUCT SHARING
+
+    const shareButton = document.getElementById("shareProduct");
+
+    shareButton.addEventListener("click", () => {
+
+      if (affiliate === "#") {
+        alert("This product has no valid affiliate link.");
+        return;
       }
-    });
-  } else {
-    navigator.clipboard.writeText(shareData.text)
-      .then(() => alert("Product details copied!"))
-      .catch(() => prompt("Copy product details:", shareData.text));
-  }
-});
 
-    } else {
-      await navigator.share(shareData);
-    }
+      const productPage = window.location.href;
+
+      const shareData = {
+        title: p.name + " | AIONGO",
+        text:
+          `${p.name}\n` +
+          `${p.description || ""}\n\n` +
+          `Shop here: ${affiliate}\n\n` +
+          `View on AIONGO: ${productPage}`,
+        url: productPage
+      };
+
+      if (navigator.share) {
+
+        navigator.share(shareData).catch(error => {
+          if (error.name !== "AbortError") {
+            alert("Sharing error: " + error.message);
+          }
+        });
+
+      } else if (navigator.clipboard) {
+
+        navigator.clipboard.writeText(shareData.text)
+          .then(() => {
+            alert("Product details copied! You can now share them.");
+          })
+          .catch(() => {
+            prompt("Copy product details:", shareData.text);
+          });
+
+      } else {
+
+        prompt("Copy product details:", shareData.text);
+
+      }
+
+    });
+
+    // PRODUCT STRUCTURED DATA
+
+    const schema = {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "name": p.name,
+      "description": p.description || "",
+      ...(image !== "#" ? {
+        "image": image
+      } : {}),
+      ...(p.price != null ? {
+        "offers": {
+          "@type": "Offer",
+          "price": Number(p.price).toFixed(2),
+          "priceCurrency": "GHS",
+          "url": location.href,
+          "availability": "https://schema.org/InStock"
+        }
+      } : {})
+    };
+
+    const script = document.createElement("script");
+    script.type = "application/ld+json";
+    script.textContent = JSON.stringify(schema);
+    document.head.appendChild(script);
 
   } catch (error) {
-    if (error.name !== "AbortError") {
-      alert("Sharing error: " + error.name + " - " + error.message);
-    }
+
+    console.error("AIONGO product page error:", error);
+
+    container.textContent =
+      "Unable to load this product. Please refresh the page.";
+
   }
-});
 
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "name": p.name,
-    "description": p.description || "",
-    ...(image !== "#" ? { "image": image } : {}),
-    ...(p.price != null && affiliate !== "#" ? {
-      "offers": {
-        "@type": "Offer",
-        "price": Number(p.price).toFixed(2),
-        "priceCurrency": "GHS",
-        "url": location.href,
-        "availability": "https://schema.org/InStock"
-      }
-    } : {})
-  };
-
-  const script = document.createElement("script");
-  script.type = "application/ld+json";
-  script.textContent = JSON.stringify(schema);
-  document.head.appendChild(script);
 })();
 </script>
 
 </body>
 </html>
+

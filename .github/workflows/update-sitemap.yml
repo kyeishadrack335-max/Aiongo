@@ -101,7 +101,6 @@ jobs:
         run: |
           git config user.name "AIONGO Sitemap Bot"
           git config user.email "actions@github.com"
-          git pull --rebase --autostash origin main
           git add sitemap.xml
           git diff --cached --quiet || git commit -m "Update AIONGO sitemap"
           git push origin HEAD:main

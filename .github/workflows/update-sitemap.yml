@@ -11,6 +11,7 @@ permissions:
 jobs:
   update-sitemap:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,32 +27,76 @@ jobs:
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
         run: |
           npm install @supabase/supabase-js
-          node -e '
+
+          node <<'NODE'
           const { createClient } = require("@supabase/supabase-js");
           const fs = require("fs");
 
           async function main() {
-            const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
-            const { data, error } = await db.from("products").select("id").eq("is_active", true);
-            if (error) throw error;
+            const db = createClient(
+              process.env.SUPABASE_URL,
+              process.env.SUPABASE_KEY
+            );
+
+            if (!process.env.SUPABASE_URL || !process.env.SUPABASE_KEY) {
+              throw new Error("Missing Supabase secrets");
+            }
+
+            let products = [];
+            const pageSize = 1000;
+            let from = 0;
+
+            while (true) {
+              const { data, error } = await db
+                .from("products")
+                .select("id")
+                .eq("is_active", true)
+                .range(from, from + pageSize - 1);
+
+              if (error) throw error;
+
+              products.push(...(data || []));
+
+              if (!data || data.length < pageSize) break;
+
+              from += pageSize;
+            }
 
             const base = "https://kyeishadrack335-max.github.io/Aiongo";
-            const urls = [base + "/", ...(data || []).map(p => base + "/product.html?id=" + encodeURIComponent(p.id))];
 
-            
+            const urls = [
+              base + "/",
+              ...products.map(p =>
+                base + "/product.html?id=" + encodeURIComponent(p.id)
+              )
+            ];
+
+            const escapeXml = value =>
+              String(value).replace(/[&<>"']/g, c => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&apos;"
+              }[c]));
+
             const xml = `<?xml version="1.0" encoding="UTF-8"?>
           <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-          ${urls.map(u => "  <url><loc>" + u.replace(/&/g, "&amp;") + "</loc></url>").join("\n")}
+          ${urls.map(u => "  <url><loc>" + escapeXml(u) + "</loc></url>").join("\n")}
           </urlset>`;
 
             fs.writeFileSync("sitemap.xml", xml);
-            console.log("Generated " + urls.length + " URLs");
+
+            console.log("Total active products: " + products.length);
+            console.log("Total sitemap URLs: " + urls.length);
           }
 
-          main().catch(e => { console.error(e); process.exit(1); });
-          '
+          main().catch(error => {
+            console.error(error);
+            process.exit(1);
+          });
+          NODE
 
-      
       - name: Publish sitemap
         run: |
           git config user.name "AIONGO Sitemap Bot"

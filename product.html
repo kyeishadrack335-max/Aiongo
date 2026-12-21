@@ -218,7 +218,62 @@ const platformLabel = affiliate.toLowerCase().includes("aliexpress")
       </button>
     </section>
   `;
-  const shareButton = document.getElementById("shareProduct");
+  
+const shareButton = document.getElementById("shareProduct");
+
+shareButton.addEventListener("click", async () => {
+  if (affiliate === "#") {
+    alert("This product has no valid affiliate link.");
+    return;
+  }
+
+  const shareData = {
+    title: p.name + " | AIONGO",
+    text: `${p.name}\n${p.description || ""}\n\nShop here: ${affiliate}`
+  };
+
+  try {
+    if (p.image_url) {
+      const response = await fetch(p.image_url);
+
+      if (!response.ok) {
+        throw new Error("Could not load product image.");
+      }
+
+      const blob = await response.blob();
+
+      const extension = blob.type.includes("png") ? "png" : "jpg";
+
+      const file = new File(
+        [blob],
+        `AIONGO-${p.id}.${extension}`,
+        { type: blob.type || "image/jpeg" }
+      );
+
+      if (navigator.canShare &&
+          navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          ...shareData,
+          files: [file]
+        });
+        return;
+      }
+    }
+
+    if (navigator.share) {
+      await navigator.share(shareData);
+    } else {
+      await navigator.clipboard.writeText(shareData.text);
+      alert("Product link copied. You can now share it.");
+    }
+
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      alert("Sharing failed. Please try again.");
+    }
+  }
+});
+
 
   shareButton.addEventListener("click", async () => {
     const shareData = {
